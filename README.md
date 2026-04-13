@@ -2,7 +2,7 @@
 
 Real-time temperature, humidity and light monitoring for baby rooms. Raspberry Pi + Enviro+ HAT, React dashboard, 3 Docker containers.
 
-**[Landing Page](https://andreymarc.github.io/smart-nursery-monitor/)** · **[Demo Video](https://www.veed.io/view/0210935e-6e70-416f-9f9e-5e023bd87537?source=ai-studio&panel=share)** · **[Presentation](https://docs.google.com/presentation/d/1drkrQ38NPMh8pf-PtUCYfqOFo66xBPvW/edit?usp=sharing&ouid=115442176103936675037&rtpof=true&sd=true)**
+**[Landing Page](https://andreymarc.github.io/smart-nursery-monitor-new/)** · **[Demo Video](https://www.veed.io/view/0210935e-6e70-416f-9f9e-5e023bd87537?source=ai-studio&panel=share)** · **[Presentation](https://docs.google.com/presentation/d/1drkrQ38NPMh8pf-PtUCYfqOFo66xBPvW/edit?usp=sharing&ouid=115442176103936675037&rtpof=true&sd=true)**
 
 ## What is this?
 
@@ -33,7 +33,7 @@ BME280 + TSL2591 (I2C)
 Raspberry Pi 3B+ or later, with BME280 and TSL2591 connected over I2C. Docker and Docker Compose installed.
 
 ```bash
-git clone https://github.com/andreymarc/smart-nursery-monitor.git
+git clone https://github.com/andreymarc/smart-nursery-monitor-new.git
 cd smart-nursery-monitor
 docker-compose up --build
 ```

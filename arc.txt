@@ -1,0 +1,110 @@
+Smart Kid Tracker — Architecture & Project Summary
+===================================================
+
+Overview
+--------
+A Raspberry Pi-based IoT system that reads environmental sensors in real-time
+and displays the data on a web dashboard. Designed to monitor conditions in a
+child's room — focused on temperature, humidity, and light.
+
+
+Architecture (3 Docker services via docker-compose v2.4)
+--------------------------------------------------------
+
+1. sensor/ — Sensor Reader (Python)
+   - Reads from 2 I2C sensors on a Raspberry Pi:
+     * BME280  — temperature, humidity
+                 (with a -10°C offset for Pi heat compensation)
+     * TSL2591 — visible light (lux)
+   - Publishes readings every 5 seconds via ZMQ PUB socket on port 5555
+   - Runs privileged with access to /dev/i2c-1 and /dev/gpiomem
+
+2. backend/ — API Server (FastAPI + Python)
+   - ZMQ SUB subscriber that receives sensor data from the sensor service
+   - Persists all readings to SQLite at /data/readings.db (Docker named volume)
+   - Retains up to 14 days of readings; prunes older data daily
+   - Sends up to 2,000 downsampled points (evenly spread over 2 weeks) to
+     frontend on WebSocket connect
+   - Exposes:
+     * GET  /api/latest      — most recent reading
+     * GET  /api/history     — last 14 days, downsampled to 2,000 points
+     * GET  /api/health      — status, client count, total readings stored
+     * POST /api/send-alert  — sends email alert via SMTP (Gmail)
+     * WS   /ws              — WebSocket; pushes live readings to clients,
+                               sends 2-week history on connect
+   - Email alerts via Gmail SMTP (smtp.gmail.com:587, App Password auth)
+   - CORS enabled for all origins, served on port 8000
+
+3. dashboard/ — Web UI (React + Vite)
+   - Single-page React app using Recharts for data visualization
+   - Connects to backend via WebSocket at ws://<hostname>:8000/ws
+   - Features:
+     * 3 stat panels: Temperature, Humidity, Light
+       — each shows current value, min/max/avg, gauge bar, sparkline
+     * 3 time-series charts: Temperature, Humidity, Light
+       — Temperature & Humidity charts include threshold reference lines
+       — X-axis shows time only (HH:MM:SS) for recent data, or date+time
+         (e.g. "Mar 29 14:35") for data older than 24 hours
+     * Alert system: warns when temperature outside 20-26°C or humidity
+       outside 40-60%; popup auto-opens, dismissable for 30s
+     * "Send to Email" button in alert popup — posts to /api/send-alert
+     * Light/Dark theme toggle, persisted in localStorage
+     * Auto-reconnects WebSocket on disconnect (3s delay)
+   - Multi-stage Dockerfile (node build -> nginx static serve on port 80)
+   - Exposed on host port 3333
+
+
+Data Flow
+---------
+Sensors (I2C)
+    -> sensor_reader.py  (ZMQ PUB :5555)
+    -> backend app.py    (ZMQ SUB -> SQLite + WebSocket broadcast)
+    -> React Dashboard   (WebSocket client -> charts, alerts)
+    -> Gmail SMTP        (on alert email request)
+
+
+JSON Payload (per reading)
+--------------------------
+{
+  "timestamp":      ISO 8601 UTC,
+  "temperature_c":  float  (°C, compensated -10°C for Pi self-heating),
+  "humidity_pct":   float  (%),
+  "light_lux":      float  (lux)
+}
+
+
+Key Config
+----------
+Read interval:          5 seconds
+Temp compensation:      -10°C (Pi self-heating)
+Data retention:         14 days (SQLite, persisted via Docker named volume)
+Dashboard chart max:    2,000 points (downsampled from full history)
+Temp safe range:        20-26°C
+Humidity safe range:    40-60%
+SMTP provider:          Gmail (smtp.gmail.com:587, App Password)
+Alert recipient:        dante2229@gmail.com
+
+
+Docker Volumes
+--------------
+nursery_data  ->  /data  (backend container)
+    Holds readings.db — survives container restarts and rebuilds
+
+
+File Inventory
+--------------
+docker-compose.yml              — orchestration (3 services + nursery_data volume)
+arc.txt                         — this file
+sensor/Dockerfile               — sensor container image
+sensor/requirements.txt         — pyzmq, adafruit bme280/tsl2591, blinka, RPi.GPIO
+sensor/sensor_reader.py         — reads I2C sensors, publishes via ZMQ
+backend/Dockerfile              — backend container image
+backend/requirements.txt        — fastapi, uvicorn, pyzmq
+backend/app.py                  — ZMQ subscriber + SQLite storage + REST API + WebSocket
+dashboard/Dockerfile            — multi-stage build (node -> nginx)
+dashboard/package.json          — react, react-dom, recharts, vite
+dashboard/vite.config.js        — vite config (host 0.0.0.0, port 3000)
+dashboard/index.html            — HTML shell
+dashboard/src/main.jsx          — React entry point
+dashboard/src/App.jsx           — main dashboard component (3 metrics)
+dashboard/src/index.css         — full CSS (light/dark themes, grid, panels)

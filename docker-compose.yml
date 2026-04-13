@@ -1,0 +1,50 @@
+version: "2.4"
+
+services:
+  # ── Sensor: reads I2C, publishes ZMQ on port 5555 ──────────────────
+  sensor:
+    build: ./sensor
+    container_name: kid-tracker-sensor
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - "/dev/i2c-1:/dev/i2c-1"
+      - "/dev/gpiomem:/dev/gpiomem"
+    volumes:
+      - "/sys:/sys"
+    environment:
+      - ZMQ_PUB_PORT=5555
+      - READ_INTERVAL=5
+
+  # ── Backend: ZMQ subscriber + REST API + WebSocket ─────────────────
+  backend:
+    build: ./backend
+    container_name: kid-tracker-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ZMQ_SENSOR_ADDR=tcp://sensor:5555
+      - DB_PATH=/data/readings.db
+      - SMTP_HOST=smtp.gmail.com
+      - SMTP_PORT=587
+      - SMTP_USER=dante2229@gmail.com
+      - SMTP_PASS=cvsoalnyaindpbfr
+      - ALERT_EMAIL_TO=dante2229@gmail.com
+    volumes:
+      - nursery_data:/data
+    depends_on:
+      - sensor
+
+  # ── Dashboard: React UI served by nginx ────────────────────────────
+  dashboard:
+    build: ./dashboard
+    container_name: kid-tracker-dashboard
+    restart: unless-stopped
+    ports:
+      - "3333:80"
+    depends_on:
+      - backend
+
+volumes:
+  nursery_data:

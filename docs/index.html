@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Nursery Monitor | מערכת ניטור חכמה לחדר ילדים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8f9fb;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f4f8;
+            --border: #d8dee4;
+            --text: #1f2937;
+            --text-muted: #586069;
+            --accent: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.08);
+            --green: #16a34a;
+            --green-glow: rgba(22, 163, 74, 0.08);
+            --orange: #ea580c;
+            --red: #dc2626;
+            --yellow: #ca8a04;
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(37,99,235,0.06) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--green-glow);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+            color: var(--green);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+        }
+
+        .badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #1f2937 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        .hero-en {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            color: var(--accent);
+            margin-bottom: 32px;
+            direction: ltr;
+        }
+
+        .cta-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 8px;
+            font-family: 'Rubik', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+        .btn-primary:hover { background: #3b82f6; transform: translateY(-1px); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        .btn svg { width: 18px; height: 18px; }
+
+        /* ===== META INFO ===== */
+        .meta {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+            padding: 24px 0;
+            margin-bottom: 40px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .meta-item {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .meta-item strong { color: var(--text); }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 40px 0; }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        h2 .en { 
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--accent);
+            font-weight: 500;
+            font-size: 0.85em;
+        }
+
+        p { color: var(--text-muted); margin-bottom: 16px; }
+
+        /* ===== FEATURE CARDS ===== */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: all 0.25s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .feature-card:hover {
+            border-color: rgba(37, 99, 235, 0.3);
+            background: var(--bg-card-hover);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .feature-icon {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        /* ===== ARCHITECTURE ===== */
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 20px;
+        }
+
+        .arch-layer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+        }
+
+        .arch-layer:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+        .arch-layer:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+
+        .arch-layer:hover { border-color: rgba(37,99,235,0.3); }
+
+        .arch-num {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            background: var(--accent-glow);
+            padding: 4px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .arch-layer strong { color: var(--text); font-weight: 600; }
+        .arch-layer span { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* ===== TECH STACK ===== */
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .tech-tag {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tech-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ===== SCREENSHOTS ===== */
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .screenshot-grid img {
+            width: 100%;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+
+        .screenshot-grid img:hover { transform: scale(1.02); }
+
+        .screenshot-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* ===== VIDEO EMBED ===== */
+        .video-wrapper {
+            margin-top: 20px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            aspect-ratio: 16/9;
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-wrapper a {
+            color: var(--accent);
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .play-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-icon svg { fill: #ffffff; width: 28px; height: 28px; margin-right: -3px; }
+
+        /* ===== TEAM ===== */
+        .team-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .team-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .team-card h3 { font-size: 1rem; margin-bottom: 4px; }
+        .team-card .role { color: var(--text-muted); font-size: 0.85rem; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .container { padding: 0 16px; }
+            .hero { padding: 48px 0 36px; }
+            h1 { font-size: 1.75rem; }
+            .hero-subtitle { font-size: 1rem; }
+            .hero-en { font-size: 0.85rem; }
+            .cta-row { flex-direction: column; align-items: stretch; }
+            .btn { justify-content: center; }
+            .meta { flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+            .features { grid-template-columns: 1fr; }
+            .screenshot-grid { grid-template-columns: 1fr; }
+            .team-grid { grid-template-columns: 1fr; }
+            .arch-layer { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .tech-grid { gap: 8px; }
+            .tech-tag { font-size: 0.8rem; padding: 6px 12px; }
+            h2 { font-size: 1.3rem; }
+            section { padding: 28px 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="badge">IoT Final Project — Ono Academic College</div>
+            <h1>מערכת ניטור חכמה לחדר ילדים</h1>
+            <div class="hero-en">Smart Nursery Monitoring System</div>
+            <p class="hero-subtitle">
+                ניטור טמפרטורה, לחות ואור בזמן אמת · התראות חכמות להורים · דשבורד React
+            </p>
+            <div class="cta-row">
+                <a href="https://github.com/andreymarc/smart-nursery-monitor" class="btn btn-primary">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    צפו בקוד
+                </a>
+                <a href="https://www.veed.io/view/0210935e-6e70-416f-9f9e-5e023bd87537?source=ai-studio&panel=share" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    סרטון שיווקי
+                </a>
+                <a href="https://docs.google.com/presentation/d/1drkrQ38NPMh8pf-PtUCYfqOFo66xBPvW/edit?usp=sharing&ouid=115442176103936675037&rtpof=true&sd=true" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    מצגת
+                </a>
+            </div>
+        </section>
+
+        <!-- META -->
+        <div class="meta">
+            <div class="meta-item"><strong>קורס:</strong> אינטרנט של דברים (IoT) — תשפ״ו</div>
+            <div class="meta-item"><strong>מנחים:</strong> ד״ר ליאור נוי, ד״ר סופיה אמדור</div>
+            <div class="meta-item"><strong>מכללה:</strong> הקריה האקדמית אונו</div>
+        </div>
+
+        <!-- ABOUT -->
+        <section>
+            <h2>על הפרויקט <span class="en">// about</span></h2>
+            <p>
+                הורים לתינוקות ופעוטות נעדרים יכולת ניטור אמיתית של תנאי הסביבה בחדר הילדים.
+                טמפרטורה לא מבוקרת, לחות גבוהה ואיכות אוויר ירודה יכולים לפגוע בבריאות התינוק.
+            </p>
+            <p>
+                המערכת שלנו מבוססת על Raspberry Pi וחיישן Enviro+ HAT, מבצעת ניטור רציף של
+                טמפרטורה, לחות ורמת אור. הנתונים מוצגים בדשבורד React בזמן אמת, והמערכת שולחת
+                התראות אוטומטיות במייל כאשר ערכים חורגים מספים מוגדרים.
+            </p>
+        </section>
+
+        <!-- FEATURES -->
+        <section>
+            <h2>יכולות מרכזיות <span class="en">// features</span></h2>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M12 2a5 5 0 0 1 5 5c0 3-2 5.5-5 10C9 12.5 7 10 7 7a5 5 0 0 1 5-5z"/><circle cx="12" cy="7" r="1.5"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div>
+                    <h3>ניטור בזמן אמת</h3>
+                    <p>דגימה כל 5 שניות של טמפרטורה, לחות ורמת אור דרך I2C Bus</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 17l3-5 3 3 4-6"/><circle cx="17" cy="8" r="1"/></svg></div>
+                    <h3>דשבורד אינטראקטיבי</h3>
+                    <p>גרפים חיים והיסטוריים עם Recharts, נגיש מכל מכשיר בדפדפן</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M2 8c0-3.3 2.7-6 6-6"/><path d="M22 8c0-3.3-2.7-6-6-6"/></svg></div>
+                    <h3>התראות חכמות</h3>
+                    <p>התראות ויזואליות בדשבורד + מייל אוטומטי דרך Gmail SMTP</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/><path d="M2 10h20"/><path d="M2 14h20"/></svg></div>
+                    <h3>Docker Compose</h3>
+                    <p>3 קונטיינרים — sensor, backend, dashboard. הקמה בפקודה אחת</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARCHITECTURE (SOA) -->
+        <section>
+            <h2>ארכיטקטורה — ארבע שכבות SOA <span class="en">// architecture</span></h2>
+            <div class="arch-layers">
+                <div class="arch-layer">
+                    <span class="arch-num">Layer 1</span>
+                    <div><strong>Sensing</strong> — <span>Enviro+ HAT (BME280 + LTR-559) קוראים טמפרטורה, לחות ואור כל 5 שניות</span></div>
+                </div>
+                <div class="arch-layer">
+                    <span class="arch-num">Layer 2</span>
+                    <div><strong>Network</strong> — <span>ZeroMQ בדפוס Producer-Consumer בין הקונטיינרים</span></div>
+                </div>
+                <div class="arch-layer">
+                    <span class="arch-num">Layer 3</span>
+                    <div><strong>Service</strong> — <span>Python Backend מעבד נתונים ושולח התראות דרך Gmail SMTP</span></div>
+                </div>
+                <div class="arch-layer">
+                    <span class="arch-num">Layer 4</span>
+                    <div><strong>Application</strong> — <span>React Dashboard עם גרפים בזמן אמת והתראות ויזואליות</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH STACK -->
+        <section>
+            <h2>טכנולוגיות <span class="en">// tech stack</span></h2>
+            <div class="tech-grid">
+                <span class="tech-tag">Raspberry Pi</span>
+                <span class="tech-tag">Enviro+ HAT</span>
+                <span class="tech-tag">Python</span>
+                <span class="tech-tag">smbus2</span>
+                <span class="tech-tag">ZeroMQ</span>
+                <span class="tech-tag">React</span>
+                <span class="tech-tag">Recharts</span>
+                <span class="tech-tag">Docker</span>
+                <span class="tech-tag">Docker Compose</span>
+                <span class="tech-tag">Gmail SMTP</span>
+                <span class="tech-tag">I2C</span>
+                <span class="tech-tag">WebSocket</span>
+            </div>
+        </section>
+
+        <!-- SCREENSHOTS -->
+        <section>
+            <h2>צילומי מסך <span class="en">// screenshots</span></h2>
+            <div class="screenshot-grid">
+                <img class="full-width" src="screenshots/Image%2009-04-2026%20at%2011.25.png" alt="Dashboard — Dark mode with real-time monitoring">
+                <img class="full-width" src="screenshots/Screenshot%202026-04-09%20at%2011.25.49.png" alt="Dashboard — Temperature alert triggered">
+                <img src="screenshots/Screenshot%202026-04-09%20at%2011.26.01.png" alt="Alert popup — Temperature below threshold with Send to Email">
+                <img src="screenshots/Screenshot%202026-04-09%20at%2011.26.24.png" alt="Email alert received with sensor readings">
+            </div>
+        </section>
+
+        <!-- VIDEO -->
+        <section>
+            <h2>סרטון שיווקי <span class="en">// demo video</span></h2>
+            <div class="video-wrapper">
+                <a href="https://www.veed.io/view/0210935e-6e70-416f-9f9e-5e023bd87537?source=ai-studio&panel=share" target="_blank">
+                    <div class="play-icon">
+                        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    </div>
+                    צפו בסרטון השיווקי
+                </a>
+            </div>
+        </section>
+
+        <!-- QUICK START -->
+        <section>
+            <h2>הפעלה מהירה <span class="en">// quick start</span></h2>
+            <div class="feature-card" style="direction:ltr; font-family:'IBM Plex Mono',monospace; font-size:0.9rem; line-height:2; color:var(--text-muted); background:#f1f5f9;">
+                <span style="color:var(--green)">$</span> git clone https://github.com/andreymarc/smart-nursery-monitor.git<br>
+                <span style="color:var(--green)">$</span> cd smart-nursery-monitor<br>
+                <span style="color:var(--green)">$</span> docker-compose up --build<br>
+                <span style="color:#94a3b8"># Open browser → http://&lt;pi-address&gt;:3000</span>
+            </div>
+        </section>
+
+        <!-- TEAM -->
+        <section>
+            <h2>צוות <span class="en">// team</span></h2>
+            <div class="team-grid">
+                <div class="team-card">
+                    <h3>אלכס פן</h3>
+                    <div class="role">מפתח</div>
+                </div>
+                <div class="team-card">
+                    <h3>אנדרי מק</h3>
+                    <div class="role">מפתח</div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+        </footer>
+    </div>
+</body>
+</html>

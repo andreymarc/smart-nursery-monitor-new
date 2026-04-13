@@ -1,0 +1,5 @@
+pyzmq
+adafruit-circuitpython-bme280
+adafruit-circuitpython-tsl2591
+adafruit-blinka
+RPi.GPIO

@@ -34,7 +34,7 @@ Raspberry Pi 3B+ or later, with BME280 and TSL2591 connected over I2C. Docker an
 
 ```bash
 git clone https://github.com/andreymarc/smart-nursery-monitor-new.git
-cd smart-nursery-monitor
+cd smart-nursery-monitor-new
 docker-compose up --build
 ```
 
